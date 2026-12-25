@@ -979,7 +979,7 @@ async function fly(n,lab){if(st!=='wall')return;finish();if(gone.has(n))return m
   if(!me.ready){$('wait').hidden=false;me.p.then(()=>{gone.delete(n);if(fr===me&&st==='film'){$('miss').hidden=true;filmL.classList.remove('no');play()}});watch(me,n)}
   me.i.focus({preventScroll:true});if(turn){turn=false;row=0;back()}}
 /* no sign of life from the frame: the file is not there. (Chrome loads an error page, Safari nothing at all.) Should it come late all the same, the slip goes away again */
-function watch(me,n){const t=setInterval(()=>{if(fr!==me||st!=='film'||me.ready)return clearInterval(t);const now=performance.now();if(!here.has(n)&&(me.loaded?now-me.loaded>3500:now-me.t0>7000)||now-me.t0>30000){clearInterval(t);gone.add(n);row=0;$('wait').hidden=true;slip(n)}},250)}
+function watch(me,n){const t=setInterval(()=>{if(fr!==me||st!=='film'||me.ready)return clearInterval(t);const now=performance.now();if(gone.has(n)){clearInterval(t);gone.add(n);row=0;$('wait').hidden=true;slip(n)}},250)}
 function slip(n){$('mf').textContent=fill(X.W.missingfile,{file:F[n-1].real});$('miss').hidden=false;filmL.classList.add('no');$('mr').focus()}
 function missing(n){st='miss';last=n;row=0;filmL.classList.add('on');filmL.setAttribute('aria-hidden','false');filmL.style.background='rgba(30,18,10,.5)';$('pane').style.visibility='hidden';$('cover').classList.add('off');slip(n)}
 function unmiss(){filmL.classList.remove('on','playing');filmL.style.background=$('pane').style.visibility='';filmL.setAttribute('aria-hidden','true');$('miss').hidden=true;filmL.classList.remove('no');st='wall';life();say();hot[last-1].focus({preventScroll:true})}
@@ -1027,7 +1027,7 @@ addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame
 document.addEventListener('visibilitychange',life);addEventListener('scroll',life,{passive:true});
 
 /* Chrome can tell at once when a film is not in the folder; elsewhere the page finds out when somebody wants to see it */
-function probe(){if(X.draft||!/Chrome\//.test(navigator.userAgent))return;F.forEach(f=>{const v=el('video');v.preload='metadata';v.onerror=()=>{if(v.error&&/Format error/i.test(v.error.message))gone.add(f.n);v.removeAttribute('src')};v.src=encodeURI(f.file)})}
+function probe(){F.forEach(f=>fetch(encodeURI(f.file),{method:'HEAD'}).then(r=>{if(r.status===404)gone.add(f.n)}).catch(()=>{}))}
 sound(true);
 (async()=>{try{await Promise.all([document.fonts.load('40px Hun','七個習慣'),GL&&GL.load(),$('rw').decode?.().catch(()=>{})])}catch(e){console.error(e)}
   layout();warm();life();say();await opening();setTimeout(probe,ENDS*1000+600)})();
