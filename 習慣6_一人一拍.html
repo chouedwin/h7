@@ -277,7 +277,7 @@ const MOM={},LAB={};
 const mmss=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const bytes=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return a};
 const filmFirst=()=>new Promise(r=>{const f=()=>{const b=v.buffered,t=v.currentTime;let a=0;for(let i=0;i<b.length;i++)if(b.start(i)<=t+.1)a=Math.max(a,b.end(i));begun&&(v.paused||a-t>6||a>=D-.3)?r():setTimeout(f,200)};f()});
-const fetchAll=async L=>{L=[...L];await Promise.all([0,1,2].map(async()=>{while(L.length){const u=L.shift();await filmFirst();await fetch(u,{priority:'low'}).then(r=>r.blob()).catch(()=>{})}}))};
+const fetchAll=async L=>{L=[...L];await Promise.all([...Array(12).keys()].map(async i=>{while(L.length){if(i>2&&!v.paused){await new Promise(r=>setTimeout(r,200));continue}const u=L.shift();await filmFirst();await fetch(u,{priority:'low'}).then(r=>r.blob()).catch(()=>{})}}))};
 const pic=(s,m='jpeg')=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.fetchPriority='low';i.src=s});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 /* opened inside the index page: it hears when the film begins and ends and which card was written; nothing is stored */
@@ -355,7 +355,7 @@ function hint(m){const r=box();$('hintt').textContent=m.hint;$('hint').style.lef
   if(m.way){$('hand').style.setProperty('--hx',m.way[0]);$('hand').style.setProperty('--hy',m.way[1])}$('hint').hidden=$('hand').hidden=false;$('hint').style.opacity=1}
 const nohint=()=>{$('hand').hidden=true;$('hint').style.opacity=0;$('line').classList.remove('on')};
 async function hold(m){v.pause();st.classList.remove('quiet');const M=MOM[m.kind];
-  try{if(M.prepare)await M.prepare(m)}catch(e){v.play();return}
+  const w=setTimeout(()=>{hint(m);$('hand').hidden=true;$('hintt').textContent='準備中'},400);try{if(M.prepare)await M.prepare(m)}catch(e){clearTimeout(w);$('hint').hidden=true;v.play();return}clearTimeout(w);if(!v.paused||Math.abs(v.currentTime-m.t)>1){$('hint').hidden=true;return}
   held=m;st.classList.add('hold');hint(m);$('line').textContent=m.line||'';if(m.line)setTimeout(()=>{if(held===m&&!$('hand').hidden)$('line').classList.add('on')},2600);
   M.enter(m)}
 function leave(){if(!held)return;const m=held;held=null;MOM[m.kind].leave(m);$('hint').hidden=$('hand').hidden=true;$('line').classList.remove('on');st.classList.remove('hold');rip(0)}
